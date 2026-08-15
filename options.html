@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Options - Google LinkedIn Bulk Lead Finder</title>
+  <link rel="stylesheet" href="options.css">
+</head>
+<body>
+  <div class="page">
+    <header class="header">
+      <h1>Google LinkedIn Bulk Lead Finder</h1>
+      <p>Default automation settings. You can still override these per run in the popup.</p>
+    </header>
+
+    <main>
+      <section class="card">
+        <h2>Run Defaults</h2>
+
+        <div class="field">
+          <label for="pages">Default pages per query</label>
+          <input type="number" id="pages" min="1" max="20" value="5">
+          <span class="help">Allowed 1-20. The extension will open up to this many Google result pages per query.</span>
+        </div>
+
+        <div class="field">
+          <label for="delayPage">Default delay between pages</label>
+          <select id="delayPage">
+            <option value="3">3 seconds</option>
+            <option value="5" selected>5 seconds</option>
+            <option value="8">8 seconds</option>
+            <option value="10">10 seconds</option>
+            <option value="15">15 seconds</option>
+          </select>
+          <span class="help">A small random jitter (0-2s) is added automatically.</span>
+        </div>
+
+        <div class="field">
+          <label for="delayQuery">Default delay between queries</label>
+          <select id="delayQuery">
+            <option value="3">3 seconds</option>
+            <option value="5" selected>5 seconds</option>
+            <option value="10">10 seconds</option>
+            <option value="15">15 seconds</option>
+          </select>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2>Google Domain</h2>
+        <div class="field">
+          <label for="domain">Search engine</label>
+          <select id="domain">
+            <option value="google.com.pk">Google Pakistan (google.com.pk)</option>
+            <option value="google.com">Google US (google.com)</option>
+            <option value="google.co.uk">Google UK (google.co.uk)</option>
+            <option value="google.ca">Google Canada (google.ca)</option>
+            <option value="google.ae">Google UAE (google.ae)</option>
+          </select>
+        </div>
+        <p class="note">Search URLs are built as e.g. <code>https://www.google.com.pk/search?q=...</code></p>
+      </section>
+
+      <section class="card actions-card">
+        <button id="btnSave" class="btn btn-primary">Save Settings</button>
+        <span id="saveStatus" class="save-status"></span>
+      </section>
+    </main>
+  </div>
+
+  <script src="options.js"></script>
+</body>
+</html>

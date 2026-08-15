@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Google LinkedIn Bulk Lead Finder</title>
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <div class="app">
+
+    <header class="header">
+      <div class="brand">
+        <div class="brand-logo">in</div>
+        <div>
+          <h1>Google LinkedIn Bulk Finder</h1>
+          <p class="subtitle">Bulk Google &rarr; LinkedIn profile extraction</p>
+        </div>
+      </div>
+    </header>
+
+    <div id="fatalError" class="fatal-error hidden"></div>
+
+    <!-- Queries -->
+    <section class="card">
+      <div class="card-head">
+        <label for="queries">Google Queries</label>
+        <span class="help">Enter one Google query per line.</span>
+      </div>
+      <textarea id="queries" rows="6" spellcheck="false"
+        placeholder='site:linkedin.com/in "Salt" "Quaidabad" "CEO"
+site:linkedin.com/in "Salt" "Quaidabad" "Founder"
+site:linkedin.com/in "Salt" "Quaidabad" "Owner"'></textarea>
+      <div class="history-row">
+        <select id="histSelect" title="Previous query batches"></select>
+        <button id="btnLoadHist" class="btn btn-ghost">Load previous queries</button>
+      </div>
+    </section>
+
+    <!-- Run settings -->
+    <section class="card">
+      <div class="grid">
+        <div class="field">
+          <label for="pages">Pages per query</label>
+          <input type="number" id="pages" min="1" max="20" value="5">
+          <span class="help">Allowed 1-20</span>
+        </div>
+        <div class="field">
+          <label for="delayPage">Delay between pages</label>
+          <select id="delayPage">
+            <option value="3">3 seconds</option>
+            <option value="5" selected>5 seconds</option>
+            <option value="8">8 seconds</option>
+            <option value="10">10 seconds</option>
+            <option value="15">15 seconds</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="delayQuery">Delay between queries</label>
+          <select id="delayQuery">
+            <option value="3">3 seconds</option>
+            <option value="5" selected>5 seconds</option>
+            <option value="10">10 seconds</option>
+            <option value="15">15 seconds</option>
+          </select>
+        </div>
+      </div>
+    </section>
+
+    <!-- Controls -->
+    <section class="card controls">
+      <button id="btnStart" class="btn btn-primary">START</button>
+      <button id="btnPause" class="btn btn-warn">PAUSE</button>
+      <button id="btnResume" class="btn btn-info">RESUME</button>
+      <button id="btnStop" class="btn btn-danger">STOP</button>
+    </section>
+
+    <!-- Progress -->
+    <section class="card">
+      <div id="swWarning" class="sw-warning hidden">Background worker is not responding. Reload the extension at chrome://extensions/ (click the reload icon), then try again.</div>
+      <div class="status-row">
+        <span id="statusDot" class="dot"></span>
+        <span id="statusText" class="status-text">Ready</span>
+      </div>
+      <div class="progress">
+        <div id="progressFill" class="progress-fill"></div>
+      </div>
+      <div id="progressLabel" class="progress-label">0%</div>
+
+      <div class="stat-grid">
+        <div class="stat"><span class="stat-label">Current Query</span><span id="curQuery" class="stat-value">- / -</span></div>
+        <div class="stat"><span class="stat-label">Current Page</span><span id="curPage" class="stat-value">- / -</span></div>
+        <div class="stat"><span class="stat-label">Profiles Found</span><span id="statFound" class="stat-value">0</span></div>
+        <div class="stat"><span class="stat-label">Unique Profiles</span><span id="statUnique" class="stat-value">0</span></div>
+        <div class="stat"><span class="stat-label">Duplicates</span><span id="statDuplicates" class="stat-value">0</span></div>
+        <div class="stat"><span class="stat-label">Errors</span><span id="statErrors" class="stat-value">0</span></div>
+        <div class="stat"><span class="stat-label">Queries Done</span><span id="statQueriesDone" class="stat-value">0</span></div>
+        <div class="stat"><span class="stat-label">Pages Done</span><span id="statPagesDone" class="stat-value">0</span></div>
+      </div>
+
+      <div class="current-box">
+        <div class="current-label">Current Query</div>
+        <div id="currentQueryText" class="current-value">-</div>
+      </div>
+      <div class="current-box">
+        <div class="current-label">Current URL</div>
+        <div id="currentUrlText" class="current-value current-url">-</div>
+      </div>
+      <div class="btn-row">
+        <button id="btnDiagnose" class="btn btn-ghost">Diagnose</button>
+      </div>
+      <pre id="diagOutput" class="diag-output hidden"></pre>
+    </section>
+
+    <!-- Results preview -->
+    <section class="card">
+      <div class="card-head">
+        <span>Results Preview</span>
+        <span id="resultCount" class="help"></span>
+      </div>
+      <div class="table-wrap">
+        <table class="results-table">
+          <thead>
+            <tr>
+              <th>Name</th>
+              <th>Title</th>
+              <th>Company</th>
+              <th>LinkedIn</th>
+              <th>Score</th>
+            </tr>
+          </thead>
+          <tbody id="resultsTableBody"></tbody>
+        </table>
+      </div>
+      <div class="btn-row">
+        <button id="btnExportCsv" class="btn btn-ghost">Export CSV</button>
+        <button id="btnExportJson" class="btn btn-ghost">Export JSON</button>
+        <button id="btnClear" class="btn btn-danger-ghost">Clear Results</button>
+      </div>
+    </section>
+
+    <footer class="footer">All data stays locally in your browser. No backend.</footer>
+  </div>
+
+  <!-- Clear confirm modal -->
+  <div id="clearModal" class="modal hidden">
+    <div class="modal-box">
+      <p class="modal-title">Clear results</p>
+      <p>Delete all collected results?</p>
+      <div class="modal-actions">
+        <button id="btnCancelClear" class="btn btn-ghost">Cancel</button>
+        <button id="btnConfirmClear" class="btn btn-danger">Delete</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast hidden"></div>
+
+  <script src="popup.js"></script>
+</body>
+</html>

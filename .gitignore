@@ -1,0 +1,14 @@
+# Extension pack artifacts (private keys / signed builds)
+*.pem
+*.crx
+*.zip
+
+# OS junk
+.DS_Store
+Thumbs.db
+Desktop.ini
+
+# IDE / editor
+.vscode/
+.idea/
+*.suo
